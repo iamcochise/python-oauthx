@@ -11,6 +11,8 @@ from ._request import Request
 
 
 class TokenExchangeRequest(Request):
+    """Represents a Token Exchange Request as specified in :rfc:`8693`."""
+
     #: **REQUIRED.** The value ``urn:ietf:params:oauth:grant-type:token-exchange``
     #: indicates that a token exchange is being performed.
     grant_type: Literal['urn:ietf:params:oauth:grant-type:token-exchange'] = pydantic.Field(
