@@ -1,0 +1,9 @@
+---
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directories:
+      - "/src/models"
+      - "/src/types"
+    schedule:
+      interval: "weekly"
