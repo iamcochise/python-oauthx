@@ -33,6 +33,8 @@ class ScopeType(set[str]):
 
     @classmethod
     def _validate(cls, tokens: list[str] | set[str]) -> Self:
+        if not tokens:
+            raise ValueError('Scope cannot be empty.')
         for token in tokens:
             if not cls._TOKEN_RE.fullmatch(token):
                 raise ValueError(f'Invalid RFC 6749 scope token: {token!r}')
@@ -43,7 +45,7 @@ class ScopeType(set[str]):
         if not isinstance(v, str):
             raise ValueError('Input must be a string.')
         if not v:
-            return cls()
+            raise ValueError('Scope cannot be empty.')
         tokens = v.split(' ')
         if '' in tokens:
             raise ValueError('Scopes must be separated by a single ASCII space.')
@@ -52,7 +54,7 @@ class ScopeType(set[str]):
     @classmethod
     def validate_python(cls, v: Any) -> Self:
         if isinstance(v, cls):
-            return v
+            return cls._validate(v)
         if isinstance(v, str):
             return cls.validate_json(v)
         if isinstance(v, (set, frozenset, list, tuple)):
