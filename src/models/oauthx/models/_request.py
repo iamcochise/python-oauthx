@@ -11,8 +11,8 @@ import pydantic
 
 
 class Request(pydantic.BaseModel):
-    """The base class for all Open Authorization 2x. requests."""
-    model_config = {'extra': 'forbid'}
+    """The base class for all Open Authorization 2.x requests."""
+    model_config = {'extra': 'ignore'}
 
     @staticmethod
     def _is_sequence_annotation(annotation: Any) -> bool:
@@ -25,7 +25,10 @@ class Request(pydantic.BaseModel):
 
     @classmethod
     def model_validate_form(cls, formdata: bytes | str):
-        raw = parse_qs(formdata.decode() if isinstance(formdata, bytes) else formdata)
+        raw = parse_qs(
+            formdata.decode() if isinstance(formdata, bytes) else formdata,
+            keep_blank_values=True
+        )
         data: dict[str, Any] = {}
         for name, values in raw.items():
             field = cls.model_fields.get(name)
@@ -37,6 +40,6 @@ class Request(pydantic.BaseModel):
                 data[name] = values[0]
         return cls.model_validate(data)
 
-    def model_dump_form(self):
+    def model_dump_form(self) -> str:
         data = self.model_dump(mode='json', exclude_none=True)
         return urlencode(data, doseq=True)
