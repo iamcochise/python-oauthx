@@ -4,6 +4,7 @@ from urllib.parse import urlsplit
 import pydantic
 import pydantic_core
 
+from oauthx.types import Encoding
 from oauthx.types import ProprietaryTokenType
 from oauthx.types import ScopeType
 from oauthx.types import TokenTypeEnum
@@ -12,6 +13,7 @@ from ._request import Request
 
 class TokenExchangeRequest(Request):
     """Represents a Token Exchange Request as specified in :rfc:`8693`."""
+    __encoding__ = Encoding.FORM
 
     #: **REQUIRED.** The value ``urn:ietf:params:oauth:grant-type:token-exchange``
     #: indicates that a token exchange is being performed.

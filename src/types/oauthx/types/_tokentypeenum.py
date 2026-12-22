@@ -1,7 +1,7 @@
 import enum
 
 
-class TokenTypeEnum(str, enum.Enum):
+class TokenTypeEnum(enum.StrEnum):
     __module__: str = 'oauthx.types'
 
     ACCESS_TOKEN    = 'urn:ietf:params:oauth:token-type:access_token'

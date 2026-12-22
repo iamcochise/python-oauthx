@@ -1,18 +1,27 @@
 from typing import get_args
 from typing import get_origin
 from typing import Any
+from typing import ClassVar
 from typing import Union
 from types import UnionType
 
+import pydantic
 from urllib.parse import parse_qs
 from urllib.parse import urlencode
 
-import pydantic
+from oauthx.types import Encoding
 
 
 class Request(pydantic.BaseModel):
     """The base class for all Open Authorization 2.x requests."""
     model_config = {'extra': 'ignore'}
+
+    # Specifies the default encoding.
+    __encoding__: ClassVar[Encoding]
+
+    _url: str | None = pydantic.PrivateAttr(
+        default=None
+    )
 
     @staticmethod
     def _is_sequence_annotation(annotation: Any) -> bool:
@@ -41,5 +50,35 @@ class Request(pydantic.BaseModel):
         return cls.model_validate(data)
 
     def model_dump_form(self) -> str:
-        data = self.model_dump(mode='json', exclude_none=True)
+        data = self.model_dump(
+            mode='json',
+            exclude_none=True
+        )
         return urlencode(data, doseq=True)
+
+    @property
+    def media_type(self):
+        match self.__encoding__:
+            case Encoding.FORM:
+                m = 'application/x-www-form-urlencoded'
+            case Encoding.JSON:
+                m = 'application/json'
+            case _:
+                raise NotImplementedError(self.__encoding__)
+        return m
+
+    @property
+    def server_url(self):
+        return self._url
+
+    def to_bytes(self):
+        match self.__encoding__:
+            case Encoding.FORM:
+                buf = self.model_dump_form().encode('utf-8')
+            case Encoding.JSON:
+                buf = self.model_dump_json(
+                    exclude_none=True
+                )
+            case _:
+                raise NotImplementedError(self.__encoding__)
+        return buf
