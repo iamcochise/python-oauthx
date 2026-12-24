@@ -8,10 +8,10 @@ from oauthx.types import Encoding
 from oauthx.types import ProprietaryTokenType
 from oauthx.types import ScopeType
 from oauthx.types import TokenTypeEnum
-from ._request import Request
+from ._requestparameters import RequestParameters
 
 
-class TokenExchangeRequest(Request):
+class TokenExchangeRequest(RequestParameters):
     """Represents a Token Exchange Request as specified in :rfc:`8693`."""
     __encoding__ = Encoding.FORM
 

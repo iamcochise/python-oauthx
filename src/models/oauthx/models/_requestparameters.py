@@ -2,6 +2,7 @@ from typing import get_args
 from typing import get_origin
 from typing import Any
 from typing import ClassVar
+from typing import Self
 from typing import Union
 from types import UnionType
 
@@ -12,7 +13,7 @@ from urllib.parse import urlencode
 from oauthx.types import Encoding
 
 
-class Request(pydantic.BaseModel):
+class RequestParameters(pydantic.BaseModel):
     """The base class for all Open Authorization 2.x requests."""
     model_config = {'extra': 'ignore'}
 
@@ -29,11 +30,14 @@ class Request(pydantic.BaseModel):
         if origin in (list, set, frozenset, tuple):
             return True
         if origin in (Union, UnionType):
-            return any(Request._is_sequence_annotation(a) for a in get_args(annotation))
+            return any(RequestParameters._is_sequence_annotation(a) for a in get_args(annotation))
         return False
 
     @classmethod
-    def model_validate_form(cls, formdata: bytes | str):
+    def model_validate_form(cls, formdata: bytes | str) -> Self:
+        """Create a new instance from a string or byte-sequences holding
+        ``application/x-www-form-urlencoded`` OAuth 2.x parameters.
+        """
         raw = parse_qs(
             formdata.decode() if isinstance(formdata, bytes) else formdata,
             keep_blank_values=True
@@ -50,6 +54,9 @@ class Request(pydantic.BaseModel):
         return cls.model_validate(data)
 
     def model_dump_form(self) -> str:
+        """Return a string holding the parameters encoded as
+        ``application/x-www-form-urlencoded``.
+        """
         data = self.model_dump(
             mode='json',
             exclude_none=True
