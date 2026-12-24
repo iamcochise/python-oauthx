@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+
+[project]
+name = "oauthx.client"
+version = "1.0.0a1"
+requires-python = ">=3.14"
+dependencies = [
+  "httpx>=0.29.0",
+  "oauthx.models>=1.0.0a1",
+  "oauthx.types>=1.0.0a1"
+]
+
+[project.urls]
+Homepage = "https://github.com/iamcochise/python-oauthx"
+Documentation = "https://docs.cochise.io/lib/python-oauthx"
+Repository = "https://github.com/iamcochise/python-oauthx"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["oauthx.client", "oauthx.client.*"]
+namespaces = true
