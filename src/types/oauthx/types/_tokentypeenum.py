@@ -2,6 +2,9 @@ import enum
 
 
 class TokenTypeEnum(enum.StrEnum):
+    """A :class:`enum.StrEnum` implementation holding the token types
+    as specified in [`IANA-OAUTH`_].
+    """
     __module__: str = 'oauthx.types'
 
     ACCESS_TOKEN    = 'urn:ietf:params:oauth:token-type:access_token'

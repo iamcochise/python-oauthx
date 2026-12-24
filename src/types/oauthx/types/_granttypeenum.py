@@ -2,6 +2,11 @@ import enum
 
 
 class GrantTypeEnum(enum.StrEnum):
+    """A :class:`enum.StrEnum` implementation holding the grant types
+    as specified in [`IANA-OAUTH`_].
+    """
+    __module__: str = 'oauthx.types'
+
     DEVICE_CODE         = 'urn:ietf:params:oauth:grant-type:device_code'
     JWT_BEARER          = 'urn:ietf:params:oauth:grant-type:jwt-bearer'
     SAML2_BEARER        = 'urn:ietf:params:oauth:grant-type:saml2-bearer'

@@ -21,5 +21,5 @@ def validate_issuer(value: str) -> str:
 
 #: An :rfc:`9207` issuer identifier (``iss``) for authorization responses.
 #: Also used with the :rfc:`8414` Authorization Server Metadata ``issuer``
-#: parameter.
+#: parameter. For use on :mod:`pydantic.BaseModel`.
 IssuerField = Annotated[str, pydantic.AfterValidator(validate_issuer)]

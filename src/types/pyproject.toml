@@ -2,17 +2,23 @@
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
-
 [project]
+authors = [
+  { name = "Cochise Ruhulessin", email = "cochiseruhulessin@gmail.com" },
+]
 name = "oauthx.types"
 version = "1.0.0a1"
-requires-python = ">=3.14"
+requires-python = ">=3.13"
 dependencies = [
   "pydantic>=2"
 ]
 
+[project.urls]
+Homepage = "https://github.com/iamcochise/python-oauthx"
+Documentation = "https://docs.cochise.io/lib/python-oauthx"
+Repository = "https://github.com/iamcochise/python-oauthx"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["oauthx.types", "oauthx.types.*"]
+include = ["oauthx.types", "oauthx.types.*"] 
 namespaces = true

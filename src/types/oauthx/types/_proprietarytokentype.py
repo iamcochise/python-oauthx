@@ -9,6 +9,7 @@ from ._tokentypeenum import TokenTypeEnum
 
 
 class ProprietaryTokenType(str):
+    """Indicates a non-standard token type."""
     __module__: str = 'oauthx.types'
     __forbidden__ = {x for x in TokenTypeEnum}
 
