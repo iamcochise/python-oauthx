@@ -3,6 +3,7 @@ version: 2
 updates:
   - package-ecosystem: "pip"
     directories:
+      - "/src/client"
       - "/src/models"
       - "/src/types"
     schedule:
