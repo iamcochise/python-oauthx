@@ -8,18 +8,16 @@ from oauthx.types import Encoding
 from oauthx.types import ProprietaryTokenType
 from oauthx.types import ScopeType
 from oauthx.types import TokenTypeEnum
-from ._requestparameters import RequestParameters
+from ._tokenrequestparameters import TokenRequestParameters
 
 
-class TokenExchangeRequest(RequestParameters):
+class TokenExchangeRequestParameters(
+    TokenRequestParameters[
+        Literal['urn:ietf:params:oauth:grant-type:token-exchange']
+    ]
+):
     """Represents a Token Exchange Request as specified in :rfc:`8693`."""
     __encoding__ = Encoding.FORM
-
-    #: **REQUIRED.** The value ``urn:ietf:params:oauth:grant-type:token-exchange``
-    #: indicates that a token exchange is being performed.
-    grant_type: Literal['urn:ietf:params:oauth:grant-type:token-exchange'] = pydantic.Field(
-        default='urn:ietf:params:oauth:grant-type:token-exchange'
-    )
 
     #: **OPTIONAL.** A URI that indicates the target service or resource where the
     #: client intends to use the requested security token. This enables the
@@ -117,7 +115,7 @@ class TokenExchangeRequest(RequestParameters):
             parsed = urlsplit(uri)
             if not parsed.scheme or parsed.fragment:
                 raise pydantic_core.PydanticCustomError(
-                    'oauth_invalid_parameter',
+                    'oauth_invalid_request',
                     'Each "resource" parameter MUST be an absolute URI without a fragment component.'
                 )
         return v
@@ -126,12 +124,12 @@ class TokenExchangeRequest(RequestParameters):
     def _validate_actor_token(self):
         if self.actor_token is not None and self.actor_token_type is None:
             raise pydantic_core.PydanticCustomError(
-                'oauth_required_parameter_missing',
+                'oauth_invalid_request',
                 'The "actor_token_type" parameter is required with "actor_token".'
             )
         if self.actor_token_type is not None and self.actor_token is None:
             raise pydantic_core.PydanticCustomError(
-                'oauth_invalid_parameter',
+                'oauth_invalid_request',
                 'The "actor_token_type" parameter MUST NOT be included without "actor_token".'
             )
         return self

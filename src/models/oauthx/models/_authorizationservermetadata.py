@@ -16,7 +16,7 @@ from oauthx.types import ResponseModeEnum
 from oauthx.types import ResponseTypeEnum
 from oauthx.types import ResponseTypeField
 from oauthx.types import SubjectIdentifier
-from ._tokenexchangerequest import TokenExchangeRequest
+from ._tokenexchangerequestparameters import TokenExchangeRequestParameters
 
 
 class AuthorizationServerMetadata(pydantic.BaseModel):
@@ -678,7 +678,7 @@ class AuthorizationServerMetadata(pydantic.BaseModel):
         )
 
     @endpoint_url.register
-    def _(self, _: TokenExchangeRequest) -> str:
+    def _(self, _: TokenExchangeRequestParameters) -> str:
         if self.token_endpoint is None:
             raise ValueError('The token endpoint URL is not known.')
         return self.token_endpoint

@@ -27,24 +27,45 @@ API Reference
     :exclude-members: model_post_init,model_config
 
 
+.. autoclass:: DeviceCodeTokenRequestParameters
+    :members:
+    :exclude-members: model_post_init,model_config
+
+    
+.. autoclass:: JWTSecuredAuthorizationRequestParameters
+    :members:
+    :exclude-members: model_post_init,model_config
+
+
 .. autoclass:: RequestParameters
     :members:
     :exclude-members: model_post_init,model_config
 
 
-.. autoclass:: TokenExchangeRequest
+.. autoclass:: TokenRequestParameters
+    :members:
+    :exclude-members: model_post_init,model_config
+
+
+.. autoclass:: TokenExchangeRequestParameters
     :members:
     :exclude-members: model_post_init,model_config
 """
 from ._authorizationservermetadata import AuthorizationServerMetadata
+from ._devicecodetokenrequestparameters import DeviceCodeTokenRequestParameters
+from ._jwtsecuredauthorizationrequestparameters import JWTSecuredAuthorizationRequestParameters
 from ._requestparameters import RequestParameters
-from ._tokenexchangerequest import TokenExchangeRequest
+from ._tokenrequestparameters import TokenRequestParameters
+from ._tokenexchangerequestparameters import TokenExchangeRequestParameters
 from ._tokenresponse import TokenResponse
 
 
 __all__: list[str] = [
     'AuthorizationServerMetadata',
+    'DeviceCodeTokenRequestParameters',
+    'JWTSecuredAuthorizationRequestParameters',
     'RequestParameters',
-    'TokenExchangeRequest',
+    'TokenRequestParameters',
+    'TokenExchangeRequestParameters',
     'TokenResponse',
 ]
