@@ -62,6 +62,11 @@ API Reference
     :exclude-members: __new__
 
 
+..autoclass:: OAuthException
+    :members:
+    :exclude-members: __new__
+
+
 .. autoclass:: ProprietaryGrantType
     :members:
     :exclude-members: __new__
@@ -110,6 +115,7 @@ from ._issuermetadatadict import IssuerMetadataDict
 from ._issuermismatch import IssuerMismatch
 from ._notdiscoverable import NotDiscoverable
 from ._pkcechallengemethod import PKCEChallengeMethod
+from ._oauthexception import OAuthException
 from ._proprietarygranttype import ProprietaryGrantType
 from ._proprietarytokentype import ProprietaryTokenType
 from ._responsetypeenum import ResponseTypeEnum
@@ -130,6 +136,7 @@ __all__: list[str] = [
     'IssuerMismatch',
     'NotDiscoverable',
     'PKCEChallengeMethod',
+    'OAuthException',
     'ProprietaryGrantType',
     'ProprietaryTokenType',
     'ResponseModeEnum',
