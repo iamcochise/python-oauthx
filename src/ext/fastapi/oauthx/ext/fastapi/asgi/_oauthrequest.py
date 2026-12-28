@@ -55,10 +55,6 @@ class OAuthRequest(fastapi.Request, Generic[T]):
         """
         raise NotImplementedError
 
-    def is_authenticating(self) -> bool:
-        """Return ``True`` if the client is attempting to authenticate."""
-        raise NotImplementedError
-
     def on_invalid_input(self, description: str, status_code: int = 400) -> NoReturn:
         raise OAuthException(
             error='invalid_request',

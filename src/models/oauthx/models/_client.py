@@ -96,6 +96,9 @@ class Client(AbstractClient):
     def is_confidential(self) -> bool:
         return self.confidential
 
+    def is_identified(self) -> bool:
+        return True
+
     def in_realm(self, realm_id: str) -> bool:
         return realm_id == self.realm_id
 

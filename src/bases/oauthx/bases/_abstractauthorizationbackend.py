@@ -104,23 +104,32 @@ class AbstractAuthorizationBackend(Generic[R]):
         params: RequestParameters
     ) -> None:
         """Handles :term:`Realm` and :term:`Client` identification."""
-        client = await self.current_client(context, params)
-        await self.on_client_identified(context, params, client)
         context.realm_id = self.build_realm_identifier(context, self.aliases)
-
         if (realm := await self.storage.realm(context.realm_id, sync=False)) is None:
             # This should simple produce a 404 error.
             raise self.storage.DoesNotExist(context.realm_id)
         realm.add_to_context(context)
+
+        # Return immediately if the endpoint does not need a client. This is
+        # True for the Authorization Server Metadata endpoint and the JSON
+        # Web Key Set (JWKS) endpoint.
+        if not context.endpoint in {
+            AuthorizationServerEndpointType.METADATA,
+            AuthorizationServerEndpointType.JWKS
+        }:
+            return
 
         # A client is bound to a realm (in the default implementation its
         # domain). This is a security boundary: while client identifiers
         # are assumed to be globally unique, the authorization server may
         # serve multiple domains (realms). It thus requires a check that
         # the identifier client is actually in the current realm.
-        if not client.in_realm(context.realm_id):
-            self.on_client_invalid_realm(context, params, client)
-            assert False, f"{type(self).__name__}.on_client_invalid_realm() must raise an exception."
+        client = await self.current_client(context, params)
+        if client.is_identified():
+            if not client.in_realm(context.realm_id):
+                self.on_client_invalid_realm(context, params, client)
+                assert False, f"{type(self).__name__}.on_client_invalid_realm() must raise an exception."
+            await self.on_client_identified(context, params, client)
 
         match context.is_authenticating(params):
             case False:
@@ -147,6 +156,8 @@ class AbstractAuthorizationBackend(Generic[R]):
                     'Client authentication is not implemented '
                     f'(using: "{context.client_auth_method}")'
                 )
+
+        # TODO: some assertions about the client state.
 
         # This is were request validation start.
         if context.has_parameters():

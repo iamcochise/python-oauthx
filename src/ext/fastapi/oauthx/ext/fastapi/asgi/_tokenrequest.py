@@ -49,7 +49,3 @@ class TokenRequest(OAuthRequest[TokenRequestUnion]):
             case _:
                 raise NotImplementedError
         return cls.model_validate_form(content)
-
-    def is_authenticating(self) -> bool:
-        return self.params.is_authenticating()\
-            or bool(self.headers.get('Authorization'))
