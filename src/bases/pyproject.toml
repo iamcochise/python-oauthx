@@ -16,6 +16,7 @@ description = "Base classes for OAuth 2.x implementations"
 version = "1.0.0a1"
 requires-python = ">=3.13"
 dependencies = [
+  "dependency_injector",
   "oauthx.protocols>=1.0.0a1"
 ]
 classifiers = [

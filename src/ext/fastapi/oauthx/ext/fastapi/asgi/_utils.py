@@ -12,7 +12,10 @@ logger = logging.getLogger('oauthx.http')
 
 
 def oauth_route_class(cls: type[OAuthRequest[Any]]) -> type[APIRoute]:
+
     class _OAuthRoute(APIRoute):
+        request_class = cls
+
         def get_route_handler(self):
             original_handler = super().get_route_handler()
 
@@ -21,16 +24,17 @@ def oauth_route_class(cls: type[OAuthRequest[Any]]) -> type[APIRoute]:
                 try:
                     await oauth_request.validate_basic()
                     response = await original_handler(oauth_request)
-                except OAuthException as exc:
-                    err_handler = request.app.exception_handlers.get(OAuthException)
+                except Exception as exc:
+                    err_handler = request.app.exception_handlers.get(type(Exception))
                     if err_handler is None:
                         raise
+                    if isinstance(exc, OAuthException):
+                        logger.debug(
+                            'Invalid OAuth request (error: %s, error_description: %s)',
+                            exc.error,
+                            exc.description,
+                        )
                     response = await err_handler(oauth_request, exc)
-                    logger.debug(
-                        'Invalid OAuth request (error: %s, error_description: %s)',
-                        exc.error,
-                        exc.description,
-                    )
                 response.headers.setdefault('Cache-Control', 'no-store')
                 response.headers.setdefault('Pragma', 'no-cache')
                 response.headers.setdefault('Referrer-Policy', 'no-referrer')
@@ -38,8 +42,6 @@ def oauth_route_class(cls: type[OAuthRequest[Any]]) -> type[APIRoute]:
                 response.headers.setdefault('X-Content-Type-Options', 'nosniff')
                 for k, v in oauth_request.__extra_headers__:
                     response.headers.setdefault(k, v)
-
-                # TODO: Must only be included for web-page endpoints (i.e. authorize)
 
                 return response
 

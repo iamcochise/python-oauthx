@@ -23,6 +23,9 @@ class AuthorizationRequest(OAuthRequest[AuthorizationRequestUnion]):
             case _:
                 raise NotImplementedError
 
+    def is_authenticating(self) -> bool:
+        return False
+
     async def validate_basic(self) -> None:
         match self.method:
             case 'GET' | 'HEAD':

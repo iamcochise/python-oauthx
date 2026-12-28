@@ -5,6 +5,7 @@ from oauthx.models import DeviceCodeTokenRequestParameters
 from oauthx.models import TokenExchangeRequestParameters
 from oauthx.types import GrantTypeEnum
 from oauthx.types import OAuthException
+from oauthx.types import AuthorizationServerEndpointType
 from ._oauthrequest import OAuthRequest
 
 
@@ -15,7 +16,13 @@ TokenRequestUnion = Union[
 
 
 class TokenRequest(OAuthRequest[TokenRequestUnion]):
+    __accepts__ = 'application/json'
+    __endpoint__ = AuthorizationServerEndpointType.TOKEN
     __source__ = 'body'
+
+    @property
+    def client_id(self) -> str | None:
+        return self.params.client_id
 
     @staticmethod
     def _extract_grant_type(content: str) -> str:
@@ -42,3 +49,7 @@ class TokenRequest(OAuthRequest[TokenRequestUnion]):
             case _:
                 raise NotImplementedError
         return cls.model_validate_form(content)
+
+    def is_authenticating(self) -> bool:
+        return self.params.is_authenticating()\
+            or bool(self.headers.get('Authorization'))

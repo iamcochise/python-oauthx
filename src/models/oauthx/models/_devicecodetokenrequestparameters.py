@@ -13,6 +13,7 @@ class DeviceCodeTokenRequestParameters(
     """The parameters for the Token Endpoint with the Device Authorization
     Grant (:rfc:`8628`).
     """
+    __module__: str = 'oauthx.models'
 
     #: REQUIRED. The device verification code, ``device_code`` from
     #: the device authorization response, defined in Section 3.2 of

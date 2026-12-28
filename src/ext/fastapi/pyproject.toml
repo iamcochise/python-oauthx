@@ -16,7 +16,8 @@ dependencies = [
   "fastapi",
   "aegisx.ext.ioc>=1.0.0a3",
   "canonical.lib>=0.2.2",
-  "oauthx.models>=1.0.0a2",
+  "oauthx.bases>=1.0.0a1",
+  "oauthx.models>=1.0.0a3",
   "oauthx.types>=1.0.0a2"
 ]
 classifiers = [

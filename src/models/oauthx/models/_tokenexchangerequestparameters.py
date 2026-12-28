@@ -1,10 +1,14 @@
+import functools
+from typing import ClassVar
 from typing import Literal
 from urllib.parse import urlsplit
 
 import pydantic
 import pydantic_core
+from aegisx.ext.jws import JSONWebSignature
 
 from oauthx.types import Encoding
+from oauthx.types import OAuthException
 from oauthx.types import ProprietaryTokenType
 from oauthx.types import ScopeType
 from oauthx.types import TokenTypeEnum
@@ -17,7 +21,12 @@ class TokenExchangeRequestParameters(
     ]
 ):
     """Represents a Token Exchange Request as specified in :rfc:`8693`."""
+    __module__: str = 'oauthx.models'
     __encoding__ = Encoding.FORM
+    JWT_TOKEN_TYPES: ClassVar[set[TokenTypeEnum]] = {
+        TokenTypeEnum.JWT,
+        TokenTypeEnum.ID_TOKEN
+    }
 
     #: **OPTIONAL.** A URI that indicates the target service or resource where the
     #: client intends to use the requested security token. This enables the
@@ -107,6 +116,25 @@ class TokenExchangeRequestParameters(
     actor_token_type: TokenTypeEnum | ProprietaryTokenType | None = pydantic.Field(
         default=None
     )
+
+    @functools.cached_property
+    def subject_jws(self) -> JSONWebSignature | None:
+        """A :class:`~aegisx.ext.jws.JSONWebSignature`, if :attr:`subject_token_type` indicates
+        a JSON Web Token (JWT) and :attr:`subject_token` contained valid compact encoding.
+        """
+        if self.subject_token_type not in self.JWT_TOKEN_TYPES\
+        or isinstance(self.subject_token_type, ProprietaryTokenType):
+            return None
+        assert self.subject_token_type in self.JWT_TOKEN_TYPES
+        try:
+            return JSONWebSignature.model_validate_compact(self.subject_token)
+        except (pydantic.ValidationError, ValueError):
+            raise OAuthException(
+                'invalid_request',
+                'The "subject_token" parameter must be a valid compact encoded '
+                'JSON Web Signature (JWS).',
+                status_code=400
+            )
 
     @pydantic.field_validator('resource')
     @classmethod

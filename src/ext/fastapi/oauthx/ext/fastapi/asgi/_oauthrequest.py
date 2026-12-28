@@ -3,46 +3,48 @@ from typing import Generic
 from typing import Literal
 from typing import NoReturn
 from typing import TypeVar
+from typing import TYPE_CHECKING
 
 import fastapi
 import pydantic
 from libcanonical.utils.http import MediaTypeSelector
 
+from oauthx.models import RequestContext
 from oauthx.models import RequestParameters
+from oauthx.types import AuthorizationServerEndpointType
 from oauthx.types import OAuthException
+if TYPE_CHECKING:
+    from oauthx.ext.fastapi import ASGIAuthorizationServer
 
 
 T = TypeVar('T', default=RequestParameters)
 
 
 class OAuthRequest(fastapi.Request, Generic[T]):
+    __accepts__: ClassVar[str | None] = None
     __content_type__: ClassVar[str] = 'application/x-www-form-urlencoded'
+    __endpoint__: ClassVar[AuthorizationServerEndpointType]
     __extra_headers__: ClassVar[tuple[tuple[str, str], ...]] = tuple()
     __source__: ClassVar[Literal['body', 'query']]
-
-
-    @property
-    def client_id(self) -> str | None:
-        # This is a stub.
-        return None
+    app: 'ASGIAuthorizationServer' # type: ignore
 
     @property
-    def iss(self) -> None:
-        # This is a stub.
-        return None
-
-    @property
-    def source(self) -> Literal['body', 'query']:
-        return self.__source__
+    def context(self) -> RequestContext:
+        return self.state.context
 
     @property
     def params(self) -> T:
         return self.state.oauth_params
 
     @property
-    def redirect_uri(self) -> str | None:
-        # This is a stub.
-        return None
+    def source(self) -> Literal['body', 'query']:
+        return self.__source__
+
+    def can_client_authenticate(self) -> bool:
+        """Return a boolean indicating if client authentication may be used with
+        the current endpoint.
+        """
+        return self.__endpoint__.can_client_authenticate()
 
     def get_params(self, content: str) -> T:
         """Return the :class:`~oauthx.models.RequestParameters` instance
@@ -53,6 +55,10 @@ class OAuthRequest(fastapi.Request, Generic[T]):
         """
         raise NotImplementedError
 
+    def is_authenticating(self) -> bool:
+        """Return ``True`` if the client is attempting to authenticate."""
+        raise NotImplementedError
+
     def on_invalid_input(self, description: str, status_code: int = 400) -> NoReturn:
         raise OAuthException(
             error='invalid_request',
@@ -61,7 +67,7 @@ class OAuthRequest(fastapi.Request, Generic[T]):
         )
 
     def render_to_response(self, exc: OAuthException) -> fastapi.Response:
-        match self.redirect_uri is not None:
+        match self.context.redirect_uri is not None:
             case False:
                 return fastapi.responses.JSONResponse(
                     headers={
@@ -75,6 +81,18 @@ class OAuthRequest(fastapi.Request, Generic[T]):
                 raise NotImplementedError
 
     async def validate_basic(self) -> None:
+        # Validate that the client accepts the specified response type:
+        if self.__accepts__:
+            selector = MediaTypeSelector({self.__accepts__})
+            if not (media_type := selector.select(self.headers.get('Accept', '*/*'))):
+                self.on_invalid_input(
+                    'The authorization server is unable to satisfy the media type '
+                    f'specified by the Accept header. Use {self.__accepts__} '
+                    'instead.',
+                    status_code=406
+                )
+            assert media_type == self.__accepts__
+
         match self.__source__:
             case 'query':
                 self.validate_query()
@@ -136,4 +154,4 @@ class OAuthRequest(fastapi.Request, Generic[T]):
                 )
 
     def __repr__(self):
-        return f'<{type(self).__name__}(client_id: {self.client_id})>'
+        return f'<{type(self).__name__}(client_id: {self.context.client_id})>'

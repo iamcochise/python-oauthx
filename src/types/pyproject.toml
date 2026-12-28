@@ -15,6 +15,7 @@ name = "oauthx.types"
 version = "1.0.0a2"
 requires-python = ">=3.13"
 dependencies = [
+  "aegisx.ext.jws>=1.0.0a1",
   "pydantic>=2"
 ]
 classifiers = [

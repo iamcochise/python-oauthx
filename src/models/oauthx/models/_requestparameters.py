@@ -1,21 +1,31 @@
+import functools
 from typing import get_args
 from typing import get_origin
 from typing import Any
 from typing import ClassVar
+from typing import NoReturn
 from typing import Self
 from typing import Union
 from types import UnionType
+from typing import TYPE_CHECKING
 
 import pydantic
 from urllib.parse import parse_qs
 from urllib.parse import urlencode
 
+from oauthx.types import ClientAuthenticationMethod
+from oauthx.types import ClientIdentificationMethod
 from oauthx.types import Encoding
+from oauthx.types import OAuthException
+if TYPE_CHECKING:
+    from oauthx.bases import AbstractAuthorizationBackend
+    from ._requestcontext import RequestContext
 
 
 class RequestParameters(pydantic.BaseModel):
     """The base class for all Open Authorization 2.x requests."""
     model_config = {'extra': 'ignore'}
+    __module__: str = 'oauthx.models'
 
     # Specifies the default encoding.
     __encoding__: ClassVar[Encoding]
@@ -63,6 +73,10 @@ class RequestParameters(pydantic.BaseModel):
         )
         return urlencode(data, doseq=True)
 
+    @functools.cached_property
+    def auth_method(self) -> ClientAuthenticationMethod:
+        return ClientAuthenticationMethod.NONE
+
     @property
     def media_type(self):
         match self.__encoding__:
@@ -77,6 +91,35 @@ class RequestParameters(pydantic.BaseModel):
     @property
     def server_url(self):
         return self._url
+
+    def get_client_id(
+        self,
+        backend: 'AbstractAuthorizationBackend[Any]',
+        context: 'RequestContext'
+    ) -> tuple[str | None, ClientIdentificationMethod]:
+        return None, ClientIdentificationMethod.NONE
+
+    def is_authenticating(self) -> bool:
+        """Return a boolean indicating if the client is attempting to authenticate."""
+        return False
+
+    def reject(
+        self,
+        error: str,
+        description: str,
+        *,
+        status_code: int = 400,
+        uri: str | None = None
+    ) -> NoReturn:
+        """Reject the OAuth request unconditionally with the given error and
+        description.
+        """
+        raise OAuthException(
+            error=error,
+            description=description,
+            status_code=status_code,
+            uri=uri
+        )
 
     def to_bytes(self):
         match self.__encoding__:

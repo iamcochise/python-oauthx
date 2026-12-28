@@ -27,6 +27,8 @@ class AuthorizationServerMetadata(pydantic.BaseModel):
     authorization server, including its endpoint locations and authorization
     server capabilities.
     """
+    __module__: str = 'oauthx.models'
+
     #: The authorization server's issuer identifier, which is a
     #: URL that uses the ``https`` scheme and has no query or fragment components.
     #: Authorization server metadata is published at a location that is
