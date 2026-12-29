@@ -9,7 +9,7 @@ version = "1.0.0a1"
 requires-python = ">=3.14"
 dependencies = [
   "httpx>=0.29.0",
-  "oauthx.models>=1.0.0a1",
+  "oauthx.models>=1.0.0a2",
   "oauthx.types>=1.0.0a1"
 ]
 
